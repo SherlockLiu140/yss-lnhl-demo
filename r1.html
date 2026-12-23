@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>01｜24h 智慧血氧监测模拟报告</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  background: #F3F5F4;
+  color: #1F2429;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.6;
+  padding: 12px;
+}
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  border: 1px solid #D6DDD9;
+  border-top: 3.5px solid #1E5650;
+  padding: 18px 18px 22px 18px;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #E3E8E6;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: #5C6670;
+}
+.topbar a { color: #1E5650; text-decoration: none; font-weight: 700; }
+.kicker { font-size: 11px; font-weight: 700; color: #1E5650; letter-spacing: 0.05em; margin-bottom: 3px; }
+h1 { font-size: 19px; line-height: 1.32; color: #1F2429; margin-bottom: 8px; }
+h2 {
+  font-size: 14px; color: #1F2429;
+  border-left: 3px solid #1E5650; padding-left: 8px;
+  margin: 18px 0 10px 0;
+}
+.note-bar {
+  background: #FAF8F4;
+  border-left: 3px solid #8F622C;
+  padding: 8px 11px;
+  font-size: 12px;
+  color: #534532;
+  margin-bottom: 14px;
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+@media (min-width: 520px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+.kpi {
+  border: 1px solid #DCE5E3;
+  border-top: 2px solid #1E5650;
+  padding: 9px 10px;
+  background: #FCFDFD;
+}
+.kpi.alert { border-top-color: #B53D2E; background: #FBF2F0; }
+.kpi .l { font-size: 11px; color: #5C6670; }
+.kpi .v { font-size: 19px; font-weight: 700; color: #1F2429; margin: 1px 0; }
+.kpi.alert .v { color: #B53D2E; }
+.kpi .s { font-size: 10.5px; color: #6B747E; }
+
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 12px; }
+th {
+  border-top: 1.5px solid #1E5650; border-bottom: 1px solid #1E5650;
+  background: #F4F7F6; text-align: left; padding: 7px 7px; font-weight: 700;
+}
+td { border-bottom: 1px solid #E4E8EC; padding: 7px 7px; vertical-align: top; }
+tr:last-child td { border-bottom: 1.2px solid #1E5650; }
+.warn { color: #B53D2E; font-weight: 700; }
+.ok { color: #1E5650; font-weight: 700; }
+.ochre { color: #8F622C; font-weight: 700; }
+
+.nav-card {
+  display: block; text-decoration: none; color: inherit;
+  border: 1px solid #D6DDD9; border-left: 3.5px solid #1E5650;
+  padding: 12px 14px; margin-bottom: 10px; background: #FFFFFF;
+}
+.nav-card:active, .nav-card:hover { background: #F5F9F8; }
+.nav-card .ct { font-size: 14px; font-weight: 700; color: #1E5650; margin-bottom: 3px; }
+.nav-card .cs { font-size: 12px; color: #5C6670; }
+.nav-card .cb {
+  display: inline-block; font-size: 10.5px; padding: 1px 6px;
+  border: 1px solid #C8DAD5; color: #1E5650; background: #EEF4F2; margin-top: 5px;
+}
+
+.check-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+.check-item {
+  display: flex; gap: 8px; align-items: flex-start;
+  border: 1px solid #DCE5E3; padding: 9px 10px; background: #FFFFFF;
+  font-size: 12.5px; cursor: pointer;
+}
+.check-item input { margin-top: 3px; accent-color: #1E5650; width: 16px; height: 16px; flex-shrink: 0; }
+.check-item.checked { background: #F4F9F7; border-color: #1E5650; }
+
+/* Interactive SBAR Error Chips */
+.draft-box {
+  border: 1px solid #CFD6DC; background: #FAF8F4;
+  padding: 12px 14px; font-size: 13.5px; line-height: 1.85;
+  margin-bottom: 12px;
+}
+.err-btn {
+  display: inline;
+  background: #FBF2F0;
+  border: none;
+  border-bottom: 1.5px dashed #B53D2E;
+  color: #9E2A1C;
+  font-size: inherit;
+  font-family: inherit;
+  padding: 1px 4px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.err-btn.found {
+  background: #EEF4F2;
+  border-bottom: 1.5px solid #1E5650;
+  color: #1E5650;
+}
+.feedback-card {
+  border: 1px solid #F0CFC9; border-left: 3px solid #B53D2E;
+  background: #FBF2F0; padding: 10px 12px; margin-bottom: 10px;
+  font-size: 12.5px; display: none;
+}
+.feedback-card.show { display: block; }
+.feedback-card.good { border-color: #C8DAD5; border-left-color: #1E5650; background: #F4F9F7; }
+
+/* Interactive Breathing Pacer */
+.pacer-box {
+  border: 1px solid #C8DAD5; background: #FCFDFD;
+  padding: 14px; text-align: center; margin-bottom: 14px;
+}
+.pacer-modes { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+.btn {
+  border: 1px solid #1E5650; background: #FFFFFF; color: #1E5650;
+  padding: 7px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  font-family: inherit;
+}
+.btn.active, .btn.primary { background: #1E5650; color: #FFFFFF; }
+.pacer-ring-wrap {
+  height: 130px; display: flex; align-items: center; justify-content: center;
+  margin: 6px 0;
+}
+.pacer-ring {
+  width: 78px; height: 78px; border-radius: 50%;
+  border: 2.5px solid #1E5650; background: #EEF4F2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: transform 0.9s ease-in-out, background-color 0.4s;
+}
+.pacer-ring .phase { font-size: 14px; font-weight: 700; color: #1E5650; }
+.pacer-ring .sec { font-size: 11px; color: #5C6670; }
+
+.bar-wrap { margin-bottom: 9px; }
+.bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+.bar-track { height: 8px; background: #E9EFED; }
+.bar-fill { height: 100%; background: #1E5650; }
+.bar-fill.ochre { background: #8F622C; }
+.bar-fill.red { background: #B53D2E; }
+
+details { border: 1px solid #D5DDD9; padding: 10px 12px; margin-bottom: 10px; background: #FCFDFD; }
+summary { cursor: pointer; font-weight: 700; color: #1E5650; font-size: 13px; }
+.img-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+@media (max-width: 480px) { .img-pair { grid-template-columns: 1fr; } }
+.img-pair img { width: 100%; height: 210px; object-fit: cover; border: 1px solid #D5D9DD; display: block; }
+.cap { font-size: 11px; color: #5C6670; text-align: center; margin-top: 4px; }
+
+.opt-btn {
+  display: block; width: 100%; text-align: left;
+  border: 1px solid #D5DDD9; background: #FFFFFF; padding: 10px 12px;
+  margin-bottom: 8px; font-size: 12.5px; line-height: 1.55; cursor: pointer; font-family: inherit;
+  color: #1F2429;
+}
+.opt-btn:hover { background: #F7FAF9; border-color: #1E5650; }
+.opt-btn.picked-ok { background: #F2F8F6; border-color: #1E5650; border-left: 3.5px solid #1E5650; }
+.opt-btn.picked-bad { background: #FBF2F0; border-color: #B53D2E; border-left: 3.5px solid #B53D2E; }
+
+.foot {
+  margin-top: 18px; padding-top: 10px; border-top: 1px solid #E2E8E5;
+  font-size: 11px; color: #7A828A; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar"><a href="index.html">← 全部模拟报告</a><span>模块二 · 项目二（慢阻肺）</span></div>
+  
+<div class="kicker">QR-1 扫码专页 · 终端模拟编号 ZY-COPD-2026-01</div>
+<h1>马爷爷 24h 智慧血氧与呼吸监测模拟报告</h1>
+<div class="note-bar">受检长者：马爷爷（60 岁，吸烟 20 余年，患慢阻肺 7 年余，急性加重入住）｜性质：<strong>教学模拟数据</strong>，训练判读 AI 预警与床边人工核实。</div>
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="l">日间基线 SpO₂</div><div class="v">93%</div><div class="s">半卧位平稳</div></div>
+  <div class="kpi alert"><div class="l">夜间最低 SpO₂</div><div class="v">88% ↓</div><div class="s">02:15 低氧预警</div></div>
+  <div class="kpi alert"><div class="l">预警呼吸频率</div><div class="v">25 次/分</div><div class="s">浅快伴轻度烦躁</div></div>
+  <div class="kpi"><div class="l">07:30 人工复测</div><div class="v">91%</div><div class="s">吸氧巡视回升</div></div>
+</div>
+
+<h2>一、24 小时 SpO₂ 趋势曲线（模拟）</h2>
+<svg viewBox="0 0 600 170" style="width:100%;height:auto;border:1px solid #DCE5E3;background:#FFFFFF;margin-bottom:12px;">
+  <line x1="46" y1="24" x2="582" y2="24" stroke="#E5EAE9" stroke-width="1"/>
+  <line x1="46" y1="66" x2="582" y2="66" stroke="#E5EAE9" stroke-width="1"/>
+  <line x1="46" y1="102" x2="582" y2="102" stroke="#B53D2E" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <line x1="46" y1="138" x2="582" y2="138" stroke="#C8DAD5" stroke-width="1"/>
+  <text x="38" y="28" font-size="11" fill="#5C6670" text-anchor="end">96%</text>
+  <text x="38" y="70" font-size="11" fill="#5C6670" text-anchor="end">92%</text>
+  <text x="38" y="106" font-size="11" fill="#B53D2E" text-anchor="end">90%</text>
+  <rect x="268" y="102" width="102" height="36" fill="#FBF2F0"/>
+  <polyline fill="none" stroke="#1E5650" stroke-width="2.4" points="54,50 128,56 202,65 276,94 318,124 364,98 438,74 512,66 574,70"/>
+  <line x1="318" y1="44" x2="318" y2="117" stroke="#B53D2E" stroke-width="1" stroke-dasharray="3,2"/>
+  <rect x="226" y="24" width="184" height="22" fill="#FFFFFF" stroke="#F0CFC9"/>
+  <text x="318" y="39" font-size="11" fill="#B53D2E" font-weight="700" text-anchor="middle">02:15 SpO₂ 88%（AI 预警）</text>
+  <circle cx="318" cy="124" r="5" fill="#B53D2E"/>
+  <circle cx="574" cy="70" r="4" fill="#1E5650"/>
+  <text x="572" y="56" font-size="11" fill="#1E5650" text-anchor="end">07:30 复测 91%</text>
+  <text x="54" y="156" font-size="11" fill="#5C6670">12:00</text>
+  <text x="202" y="156" font-size="11" fill="#5C6670">20:00</text>
+  <text x="318" y="156" font-size="11" fill="#B53D2E" font-weight="700" text-anchor="middle">02:15</text>
+  <text x="438" y="156" font-size="11" fill="#5C6670">05:00</text>
+  <text x="574" y="156" font-size="11" fill="#5C6670" text-anchor="end">07:30</text>
+</svg>
+
+<h2>二、关键时段人工核实日志（模拟）</h2>
+<table>
+  <thead><tr><th>时段</th><th>SpO₂</th><th>呼吸</th><th>心率</th><th>终端状态与当班人工核实</th></tr></thead>
+  <tbody>
+    <tr><td>12:00</td><td>93%</td><td>20</td><td>82</td><td><span class="ok">基线平稳</span>：午休平稳，无发绀</td></tr>
+    <tr><td>22:00</td><td>92%</td><td>21</td><td>84</td><td><span class="ok">入睡监测</span>：半卧位入睡，痰鸣轻</td></tr>
+    <tr><td><strong>02:15</strong></td><td class="warn">88%↓</td><td class="warn">25</td><td class="warn">98</td><td><span class="warn">低氧红线预警</span>：核实指夹贴合、胸闷气短 → <strong>立即报告值班医护</strong></td></tr>
+    <tr><td>03:00</td><td>91%</td><td>22</td><td>88</td><td><span class="ok">风险缓解</span>：遵医嘱低流量吸氧 1～2 升/分巡视平稳</td></tr>
+    <tr><td>07:30</td><td>91%</td><td>21</td><td>86</td><td><span class="ok">晨间交班</span>：咯黄浓痰、情绪焦虑，整理 SBAR 交接</td></tr>
+  </tbody>
+</table>
+
+<h2>三、AI 预警床边人工核查三步（点击勾选打卡）</h2>
+<div class="check-list">
+  <label class="check-item"><input type="checkbox" onchange="this.parentElement.classList.toggle('checked',this.checked)"><span><strong>第一步：先看人再看屏</strong>——查看马爷爷意识状态、口唇/甲床有无发绀及胸廓呼吸起伏。</span></label>
+  <label class="check-item"><input type="checkbox" onchange="this.parentElement.classList.toggle('checked',this.checked)"><span><strong>第二步：排查设备误报</strong>——核查指夹式血氧仪是否滑脱、指端是否冰凉或活动干扰。</span></label>
+  <label class="check-item"><input type="checkbox" onchange="this.parentElement.classList.toggle('checked',this.checked)"><span><strong>第三步：红线立即上报</strong>——确认静息呼吸困难加重、发绀、血氧下降或意识改变任一项，<strong>立即报告医护</strong>，绝不自行调高氧流量。</span></label>
+</div>
+
+<p style="font-size:12.5px;margin-top:6px;"><a href="pft.html" style="color:#1E5650;font-weight:700;">→ 查看马爷爷肺功能标尺与真实胸片 / CT 影像参考</a></p>
+
+  <div class="foot">
+    <span>高职智慧健康养老服务与管理专业 · 活页教材数字资源</span>
+    <span>教学模拟数据 · 严禁用于真实诊疗</span>
+  </div>
+</div>
+</body>
+</html>
